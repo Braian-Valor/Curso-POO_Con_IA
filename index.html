@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego Pong</title>
+</head>
+<body>
+
+    <h1>Juego Pong</h1>
+
+    <p>Jugador 1: W y S | Jugador 2: Flechas</p>
+
+    <h2 id="marcador">0 - 0</h2>
+
+    <canvas id="pong" width="800" height="400"></canvas>
+
+    <script>
+
+        // Obtenemos el canvas
+        const canvas = document.getElementById("pong");
+        const ctx = canvas.getContext("2d");
+
+        // Jugador 1
+        const jugador1 = {
+            x: 10,
+            y: 150,
+            ancho: 10,
+            alto: 100,
+            puntos: 0
+        };
+
+        // Jugador 2
+        const jugador2 = {
+            x: 780,
+            y: 150,
+            ancho: 10,
+            alto: 100,
+            puntos: 0
+        };
+
+        // Pelota
+        const pelota = {
+            x: 400,
+            y: 200,
+            radio: 8,
+            velocidadX: 4,
+            velocidadY: 3
+        };
+
+        // Almacenamos las teclas presionadas
+        const teclas = {};
+
+        document.addEventListener("keydown", function(evento) {
+            teclas[evento.key] = true;
+
+            if (evento.key === "ArrowUp" ||
+                evento.key === "ArrowDown") {
+                evento.preventDefault();
+            }
+        });
+
+        document.addEventListener("keyup", function(evento) {
+            teclas[evento.key] = false;
+        });
+
+        // Dibujar el escenario
+        function dibujar() {
+
+            // Fondo negro
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Línea central
+            ctx.fillStyle = "gray";
+
+            for (let y = 0; y < canvas.height; y += 30) {
+                ctx.fillRect(398, y, 4, 15);
+            }
+
+            // Dibujar jugadores
+            ctx.fillStyle = "white";
+
+            ctx.fillRect(
+                jugador1.x,
+                jugador1.y,
+                jugador1.ancho,
+                jugador1.alto
+            );
+
+            ctx.fillRect(
+                jugador2.x,
+                jugador2.y,
+                jugador2.ancho,
+                jugador2.alto
+            );
+
+            // Dibujar pelota
+            ctx.beginPath();
+
+            ctx.arc(
+                pelota.x,
+                pelota.y,
+                pelota.radio,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+        }
+
+        // Movimiento de los jugadores
+        function moverJugadores() {
+
+            if (teclas["w"] || teclas["W"]) {
+                jugador1.y -= 6;
+            }
+
+            if (teclas["s"] || teclas["S"]) {
+                jugador1.y += 6;
+            }
+
+            if (teclas["ArrowUp"]) {
+                jugador2.y -= 6;
+            }
+
+            if (teclas["ArrowDown"]) {
+                jugador2.y += 6;
+            }
+
+            // Evitar que salgan del escenario
+            jugador1.y = Math.max(
+                0,
+                Math.min(canvas.height - jugador1.alto, jugador1.y)
+            );
+
+            jugador2.y = Math.max(
+                0,
+                Math.min(canvas.height - jugador2.alto, jugador2.y)
+            );
+        }
+
+        // Detectar colisiones
+        function hayColision(jugador) {
+
+            return (
+                pelota.x + pelota.radio >= jugador.x &&
+                pelota.x - pelota.radio <= jugador.x + jugador.ancho &&
+                pelota.y + pelota.radio >= jugador.y &&
+                pelota.y - pelota.radio <= jugador.y + jugador.alto
+            );
+        }
+
+        // Movimiento de la pelota
+        function moverPelota() {
+
+            pelota.x += pelota.velocidadX;
+            pelota.y += pelota.velocidadY;
+
+            // Rebote contra los bordes
+            if (pelota.y - pelota.radio <= 0 ||
+                pelota.y + pelota.radio >= canvas.height) {
+
+                pelota.velocidadY *= -1;
+            }
+
+            // Rebote contra el jugador 1
+            if (pelota.velocidadX < 0 && hayColision(jugador1)) {
+                pelota.velocidadX *= -1;
+            }
+
+            // Rebote contra el jugador 2
+            if (pelota.velocidadX > 0 && hayColision(jugador2)) {
+                pelota.velocidadX *= -1;
+            }
+
+            // Jugador 2 anota
+            if (pelota.x < 0) {
+                jugador2.puntos++;
+                reiniciarPelota();
+            }
+
+            // Jugador 1 anota
+            if (pelota.x > canvas.width) {
+                jugador1.puntos++;
+                reiniciarPelota();
+            }
+
+            actualizarMarcador();
+        }
+
+        // Reiniciar la posición de la pelota
+        function reiniciarPelota() {
+
+            pelota.x = canvas.width / 2;
+            pelota.y = canvas.height / 2;
+
+            pelota.velocidadX *= -1;
+        }
+
+        // Actualizar los puntos
+        function actualizarMarcador() {
+
+            document.getElementById("marcador").textContent =
+                jugador1.puntos + " - " + jugador2.puntos;
+        }
+
+        // Bucle principal del juego
+        function jugar() {
+
+            moverJugadores();
+            moverPelota();
+            dibujar();
+
+            requestAnimationFrame(jugar);
+        }
+
+        // Iniciar juego
+        jugar();
+
+    </script>
+
+</body>
+</html>

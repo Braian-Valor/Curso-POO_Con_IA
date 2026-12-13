@@ -1,1 +1,19 @@
-Documento de prueba
+Controles
+Jugador 1
+W
+
+SubirS
+
+Bajar
+
+Jugador 2
+
+Subir
+Bajar
+
+
+4. ¿Qué tecnologías utilizamos?
+Tecnología	Función
+HTML	Estructura del juego.
+Canvas	Dibujar jugadores, pelota y escenario.
+JavaScript	Movimiento, colisiones, puntuación y lógica.
